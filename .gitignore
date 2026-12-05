@@ -1,0 +1,31 @@
+﻿# Frontend dependencies and build
+frontend/node_modules/
+frontend/dist/
+
+# Backend build files
+backend/target/
+backend/build/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/src/main/resources/application-local.properties
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
