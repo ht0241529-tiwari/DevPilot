@@ -29,3 +29,14 @@ backend/src/main/resources/application-local.properties
 # OS files
 .DS_Store
 Thumbs.db
+
+# Backend local environment
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Local certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
