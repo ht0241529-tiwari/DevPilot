@@ -17,5 +17,9 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // UI primitives intentionally export variants and helpers beside components.
+      'react-refresh/only-export-components': 'off',
+    },
   },
 ])
