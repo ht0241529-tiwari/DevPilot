@@ -28,10 +28,10 @@ export function RepoCard({ repo }) {
             onSuccess: () => router.push(`/chat/${repo.id}`),
         });
     }
-    return (<article className={cn("group flex flex-col overflow-hidden rounded-2xl border border-dashed bg-card/80 shadow-md shadow-foreground/5 transition-all", isFailed
-            ? "border-destructive/30 bg-destructive/2 hover:border-destructive/40"
-            : "border-border/80 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-lg hover:shadow-foreground/10")}>
-      <div className="border-b border-dashed border-border/70 p-4">
+    return (<article className={cn("group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm shadow-foreground/5 transition-all duration-200", isFailed
+            ? "border-destructive/25 bg-destructive/[0.02] hover:border-destructive/40"
+            : "border-border/70 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lg hover:shadow-primary/5")}>
+      <div className="border-b border-border/60 bg-muted/15 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <LanguageBadge language={repo.language} showLabel={false}/>
@@ -87,7 +87,7 @@ export function RepoCard({ repo }) {
         {isFailed && repo.errorMessage && (<IndexErrorAlert message={repo.errorMessage}/>)}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/70 p-4">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 bg-muted/10 p-4">
         {repo.htmlUrl ? (<Button variant="ghost" size="sm" render={<a href={repo.htmlUrl} target="_blank" rel="noreferrer"/>}>
             <ExternalLink data-icon="inline-start"/>
             GitHub
