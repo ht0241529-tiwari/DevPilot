@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, } from "@/components/ui/sidebar";
 import { dashboardNavGroups, isDashboardNavActive, } from "@/lib/dashboard-nav";
 import { cn } from "@/lib/utils";
-export function AppShell({ children, title, description, actions, hideHeader = false, }) {
+export function AppShell({ children, title, description, actions, hideHeader = false, fill = false, }) {
     const pathname = usePathname();
     const router = useRouter();
     const { data: user } = useCurrentUser();
@@ -100,7 +100,7 @@ export function AppShell({ children, title, description, actions, hideHeader = f
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset>
+      <SidebarInset className={fill ? "h-svh min-h-0 overflow-hidden md:h-[calc(100svh-1rem)]" : undefined}>
         {!hideHeader && (<header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
             <SidebarTrigger className="-ml-1"/>
             <Separator orientation="vertical" className="mr-2 h-4"/>
@@ -119,7 +119,7 @@ export function AppShell({ children, title, description, actions, hideHeader = f
               </div>
             </div>
           </header>)}
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div className={cn("flex flex-1 flex-col", fill && "min-h-0 overflow-hidden")}>{children}</div>
       </SidebarInset>
     </SidebarProvider>);
 }

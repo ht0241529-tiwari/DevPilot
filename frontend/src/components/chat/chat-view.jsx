@@ -1,10 +1,11 @@
 import Link from "@/lib/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, GitBranch } from "lucide-react";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ChatMessages } from "@/components/chat/chat-messages";
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
 import { IndexingState } from "@/components/chat/indexing-state";
+import { IndexStatusBadge } from "@/components/dashboard/repo-status";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,13 +67,14 @@ export function ChatView({ repoId }) {
       </AppShell>);
     }
     const repo = repoQuery.data;
-    return (<AppShell title={repo.fullName} description={ready
-            ? "Ask questions grounded in this repository"
-            : "Waiting for indexing to finish"} actions={<Button variant="outline" size="sm" render={<Link href="/dashboard"/>}>
-          <ArrowLeft data-icon="inline-start"/>
-          Repos
-        </Button>}>
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+    return (<AppShell title={repo.fullName} description={<span className="inline-flex items-center gap-1"><GitBranch className="size-3" /> {repo.defaultBranch} <span className="px-1">·</span> Repository chat</span>} actions={<>
+          <IndexStatusBadge status={indexStatus ?? repo.indexStatus} className="hidden sm:inline-flex" />
+          <Button variant="outline" size="sm" className="rounded-lg" render={<Link href="/dashboard"/>}>
+            <ArrowLeft data-icon="inline-start"/>
+            Repositories
+          </Button>
+        </>} fill>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         <ChatSidebar repo={{
             ...repo,
             indexStatus: indexStatus ?? repo.indexStatus,
@@ -82,9 +84,9 @@ export function ChatView({ repoId }) {
             errorMessage: statusQuery.data?.errorMessage ?? repo.errorMessage,
         }} sessionId={sessionId} onSelectSession={setSelectedSessionId}/>
 
-        <section className="flex min-h-[70vh] min-w-0 flex-1 flex-col">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {!ready ? (<IndexingState repo={repo} status={statusQuery.data}/>) : (<>
-              <ChatMessages repo={repo} messages={messagesQuery.data ?? []} streamText={streamText} isLoading={messagesQuery.isLoading}/>
+              <ChatMessages repo={repo} messages={messagesQuery.data ?? []} streamText={streamText} isLoading={messagesQuery.isLoading} onPrompt={send}/>
               <ChatComposer disabled={!sessionId} streaming={streaming} onSend={send} onStop={stop}/>
             </>)}
         </section>

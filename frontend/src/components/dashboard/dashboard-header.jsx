@@ -18,15 +18,15 @@ const statusFilters = [
     { value: "FAILED", label: "Failed" },
 ];
 function FilterPill({ active, onClick, children, }) {
-    return (<button type="button" onClick={onClick} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", active
-            ? "border-foreground/20 bg-foreground text-background shadow-sm"
-            : "border-dashed border-border bg-background text-muted-foreground hover:border-foreground/20 hover:text-foreground")}>
+    return (<button type="button" onClick={onClick} className={cn("rounded-full border px-3 py-1.5 text-xs font-medium transition-colors", active
+            ? "border-primary/25 bg-primary/10 text-primary shadow-sm"
+            : "border-border/70 bg-background/70 text-muted-foreground hover:border-primary/25 hover:text-foreground")}>
       {children}
     </button>);
 }
 export function DashboardHeader({ search, onSearchChange, visibility, onVisibilityChange, status, onStatusChange, totalCount, readyCount, onSync, isSyncing, }) {
-    return (<div className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-xl">
-      <div className="flex flex-col gap-4 px-4 py-4 md:px-6">
+    return (<div className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur-xl">
+      <div className="flex flex-col gap-4 px-4 py-5 md:px-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <SidebarTrigger className="-ml-1 mt-0.5"/>
@@ -36,8 +36,8 @@ export function DashboardHeader({ search, onSearchChange, visibility, onVisibili
               </h1>
               <p className="text-sm text-muted-foreground">
                 {totalCount != null
-            ? `${totalCount} connected · ${readyCount ?? 0} ready`
-            : "Sync and index a repo to start chatting"}
+            ? `${totalCount} connected · ${readyCount ?? 0} ready to chat`
+            : "Sync and index a repository to start chatting"}
               </p>
             </div>
           </div>
@@ -45,10 +45,10 @@ export function DashboardHeader({ search, onSearchChange, visibility, onVisibili
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative min-w-[220px] flex-1 sm:min-w-[280px]">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"/>
-              <Input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Search repositories…" className="border-dashed bg-background pl-9 shadow-sm"/>
+              <Input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Search repositories…" className="h-10 rounded-xl border-border/70 bg-background pl-9 shadow-sm"/>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" className="border-dashed shadow-sm" onClick={onSync} disabled={isSyncing}>
+              <Button variant="outline" className="h-10 rounded-xl border-border/70 bg-background shadow-sm" onClick={onSync} disabled={isSyncing}>
                 <RefreshCw data-icon="inline-start" className={isSyncing ? "animate-spin" : undefined}/>
                 Sync
               </Button>

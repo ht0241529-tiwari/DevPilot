@@ -141,3 +141,9 @@
     font-family: var(--font-geist-sans), sans-serif;
   }
 }
+
+@media (min-width: 768px) {
+  html {
+    font-size: 125%;
+  }
+}

@@ -1,4 +1,4 @@
-import { Bot, UserRound } from "lucide-react";
+import { Bot, CircleHelp, UserRound } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { ChatMarkdown } from "@/components/chat/chat-markdown";
 import { CitationChips } from "@/components/chat/citation-chips";
@@ -8,7 +8,7 @@ import { Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, } 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-export function ChatMessages({ repo, messages, streamText, isLoading, }) {
+export function ChatMessages({ repo, messages, streamText, isLoading, onPrompt }) {
     const bottomRef = useRef(null);
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -20,14 +20,16 @@ export function ChatMessages({ repo, messages, streamText, isLoading, }) {
         <Skeleton className="h-24 w-3/4 rounded-3xl"/>
       </div>);
     }
-    return (<ScrollArea className="flex-1">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
-        {messages.length === 0 && !streamText && (<div className="rounded-2xl border border-dashed bg-muted/30 px-6 py-10 text-center">
-            <p className="font-medium">Ask anything about this codebase</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try “Where is authentication handled?” or “Explain the repository
-              indexing flow.”
-            </p>
+    return (<ScrollArea className="min-h-0 flex-1 overflow-hidden">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-8 sm:px-7">
+        {messages.length === 0 && !streamText && (<div className="mx-auto my-auto w-full max-w-2xl rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><CircleHelp className="size-5" /></div>
+            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Repository assistant</p>
+            <h2 className="mt-2 font-heading text-2xl font-semibold tracking-tight">Start with a question.</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Ask about <span className="font-medium text-foreground">{repo.name}</span>. DevPilot will search the indexed code and include source files with its answer.</p>
+            <div className="mt-6 grid gap-2 sm:grid-cols-2">
+              {["How is authentication handled?", "Explain the indexing flow", "Where are API errors mapped?", "How does chat retrieve code context?"].map((prompt) => (<button key={prompt} type="button" onClick={() => onPrompt?.(prompt)} className="rounded-xl border bg-background px-3.5 py-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:bg-primary/[0.03] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{prompt}</button>))}
+            </div>
           </div>)}
 
         <MessageGroup>
@@ -44,8 +46,8 @@ export function ChatMessages({ repo, messages, streamText, isLoading, }) {
                   </Avatar>
                 </MessageAvatar>
                 <MessageContent>
-                  <Bubble variant={isUser ? "default" : "muted"} align={isUser ? "end" : "start"} className={cn(!isUser && "max-w-full")}>
-                    <BubbleContent className={cn(!isUser && "w-full max-w-full px-4 py-3")}>
+                  <Bubble variant={isUser ? "default" : "muted"} align={isUser ? "end" : "start"} className={cn(!isUser && "max-w-full border border-border/70 bg-card shadow-sm")}>
+                    <BubbleContent className={cn(!isUser && "w-full max-w-full px-4 py-3.5 leading-7")}>
                       {isUser ? (<span className="whitespace-pre-wrap">
                           {message.content}
                         </span>) : (<ChatMarkdown content={message.content}/>)}
