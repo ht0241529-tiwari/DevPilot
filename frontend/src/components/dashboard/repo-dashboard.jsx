@@ -49,13 +49,15 @@ export function RepoDashboard() {
     return (<div className="flex min-h-full flex-col">
       <DashboardHeader search={search} onSearchChange={setSearch} visibility={visibility} onVisibilityChange={setVisibility} status={status} onStatusChange={setStatus} totalCount={repos.length} readyCount={readyCount} onSync={() => refresh.mutate()} isSyncing={refresh.isPending || reposQuery.isFetching}/>
 
-      <div className="flex flex-1 flex-col gap-5 bg-muted/20 p-4 md:p-6">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {workspaceStats.map(({ label, value, icon: Icon, tone }) => (<div key={label} className="flex items-center gap-3 rounded-xl border border-border/70 bg-card px-4 py-3 shadow-sm shadow-foreground/[0.02]">
-            <div className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon className={`size-4 ${label === "Indexing" && indexingCount > 0 ? "animate-spin" : ""}`} /></div>
+      <div className="flex flex-1 flex-col gap-6 bg-muted/20 p-4 md:p-7">
+        <div className="mx-auto grid w-full max-w-[1600px] grid-cols-2 gap-3 xl:grid-cols-4">
+          {workspaceStats.map(({ label, value, icon: Icon, tone }) => (<div key={label} className="flex min-w-0 items-center gap-3.5 rounded-2xl border border-border/70 bg-card px-4 py-4 shadow-sm shadow-foreground/[0.025] transition-shadow hover:shadow-md sm:px-5">
+            <div className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon className={`size-[18px] ${label === "Indexing" && indexingCount > 0 ? "animate-spin" : ""}`} /></div>
             <div className="min-w-0"><p className="truncate text-xs text-muted-foreground">{label}</p><p className="mt-0.5 text-lg font-semibold tabular-nums leading-none">{reposQuery.isLoading ? "—" : value}</p></div>
           </div>))}
         </div>
+
+        {repos.length > 0 && (<div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="font-heading text-lg font-semibold tracking-tight">Your repositories</h2><p className="mt-1 text-sm text-muted-foreground">Open an indexed codebase or prepare another repository for chat.</p></div><span className="w-fit rounded-full border bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground">Showing {filtered.length} of {repos.length}</span></div>)}
 
         {reposQuery.isSuccess && repos.length === 0 && refresh.isPending && (<div className="flex items-center gap-3 rounded-2xl border bg-card px-6 py-8 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin text-primary" /> Loading your GitHub repositories. You can use the dashboard while this finishes.</div>)}
 

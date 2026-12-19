@@ -31,20 +31,20 @@ export function RepoCard({ repo }) {
     return (<article className={cn("group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm shadow-foreground/5 transition-all duration-200", isFailed
             ? "border-destructive/25 bg-destructive/[0.02] hover:border-destructive/40"
             : "border-border/70 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lg hover:shadow-primary/5")}>
-      <div className="border-b border-border/60 bg-muted/15 p-4">
+      <div className="border-b border-border/60 bg-muted/20 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <LanguageBadge language={repo.language} showLabel={false}/>
             <div className="min-w-0">
               <p className="truncate text-xs text-muted-foreground">{repo.owner}</p>
-              <h3 className="truncate font-medium">{repo.name}</h3>
+              <h3 className="truncate font-heading text-base font-semibold tracking-tight">{repo.name}</h3>
             </div>
           </div>
           <IndexStatusBadge status={repo.indexStatus}/>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3.5 p-5">
         {!isFailed && (<p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">
             {repo.description || "No description provided."}
           </p>)}
@@ -87,7 +87,7 @@ export function RepoCard({ repo }) {
         {isFailed && repo.errorMessage && (<IndexErrorAlert message={repo.errorMessage}/>)}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 bg-muted/10 p-4">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 bg-muted/10 p-4 px-5">
         {repo.htmlUrl ? (<Button variant="ghost" size="sm" render={<a href={repo.htmlUrl} target="_blank" rel="noreferrer"/>}>
             <ExternalLink data-icon="inline-start"/>
             GitHub

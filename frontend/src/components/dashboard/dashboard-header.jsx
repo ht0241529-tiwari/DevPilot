@@ -26,13 +26,13 @@ function FilterPill({ active, onClick, children, }) {
 }
 export function DashboardHeader({ search, onSearchChange, visibility, onVisibilityChange, status, onStatusChange, totalCount, readyCount, onSync, isSyncing, }) {
     return (<div className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur-xl">
-      <div className="flex flex-col gap-4 px-4 py-5 md:px-6">
+      <div className="mx-auto flex w-full max-w-[1650px] flex-col gap-3.5 px-4 py-4 md:px-7 md:py-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <SidebarTrigger className="-ml-1 mt-0.5"/>
             <div className="min-w-0">
               <h1 className="font-heading text-xl font-semibold tracking-tight">
-                Repositories
+                Your workspace
               </h1>
               <p className="text-sm text-muted-foreground">
                 {totalCount != null
@@ -43,7 +43,7 @@ export function DashboardHeader({ search, onSearchChange, visibility, onVisibili
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative min-w-[220px] flex-1 sm:min-w-[280px]">
+            <div className="relative min-w-[220px] flex-1 sm:min-w-[280px] lg:max-w-sm">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"/>
               <Input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Search repositories…" className="h-10 rounded-xl border-border/70 bg-background pl-9 shadow-sm"/>
             </div>
@@ -57,7 +57,7 @@ export function DashboardHeader({ search, onSearchChange, visibility, onVisibili
           </div>
         </div>
 
-        <Separator className="opacity-60"/>
+        <Separator className="opacity-50"/>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
