@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, FolderGit2, LoaderCircle } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { RepoCard } from "@/components/dashboard/repo-card";
@@ -10,9 +10,17 @@ export function RepoDashboard() {
     const reposQuery = useRepos();
     const repos = reposQuery.data ?? [];
     const refresh = useRefreshRepos();
+    const initialSyncStarted = useRef(false);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("ALL");
     const [visibility, setVisibility] = useState("all");
+    useEffect(() => {
+        if (!reposQuery.isSuccess || repos.length > 0 || initialSyncStarted.current) {
+            return;
+        }
+        initialSyncStarted.current = true;
+        refresh.mutate();
+    }, [reposQuery.isSuccess, repos.length, refresh]);
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         return repos.filter((repo) => {
@@ -49,7 +57,9 @@ export function RepoDashboard() {
           </div>))}
         </div>
 
-        {reposQuery.isSuccess && repos.length === 0 && (<div className="flex flex-col gap-4 rounded-2xl border border-dashed bg-card px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        {reposQuery.isSuccess && repos.length === 0 && refresh.isPending && (<div className="flex items-center gap-3 rounded-2xl border bg-card px-6 py-8 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin text-primary" /> Loading your GitHub repositories. You can use the dashboard while this finishes.</div>)}
+
+        {reposQuery.isSuccess && repos.length === 0 && !refresh.isPending && (<div className="flex flex-col gap-4 rounded-2xl border border-dashed bg-card px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div className="flex items-start gap-4"><div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FolderGit2 className="size-5" /></div><div><h2 className="font-heading text-base font-semibold">Connect your repositories</h2><p className="mt-1 max-w-xl text-sm leading-6 text-muted-foreground">Sync from GitHub to choose a codebase, index its files, and start asking questions with source citations.</p></div></div>
           <Button onClick={() => refresh.mutate()} disabled={refresh.isPending} className="shrink-0">Sync GitHub repositories</Button>
         </div>)}

@@ -16,13 +16,7 @@ function updateRepoInListCache(queryClient, repo) {
 export function useRepos() {
     return useQuery({
         queryKey: queryKeys.repos.list(),
-        queryFn: async () => {
-            const repos = await repoApi.list(false);
-            if (repos.length === 0) {
-                return repoApi.list(true);
-            }
-            return repos;
-        },
+        queryFn: () => repoApi.list(false),
         staleTime: 30_000,
         refetchInterval: (query) => hasIndexingRepos(query.state.data) ? INDEXING_POLL_MS : false,
     });
