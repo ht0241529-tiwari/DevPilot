@@ -1,0 +1,44 @@
+.citation-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.citation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.citation-tabs button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.citation-tabs button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+.citation-panel pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1rem;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  line-height: 1.9;
+}
+.citation-panel pre span {
+  display: inline-block;
+  width: 2.5rem;
+  color: var(--muted-foreground);
+}
+.citation-panel .citation-highlight {
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
