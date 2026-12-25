@@ -1,4 +1,4 @@
-# DevPilot
+## DevPilot
 
 DevPilot helps you understand a GitHub repository by answering questions with references to the code. Sign in with GitHub, choose a repository, wait for indexing to finish, then ask questions in chat.
 
