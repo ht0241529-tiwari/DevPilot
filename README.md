@@ -1,6 +1,13 @@
-## DevPilot
+# DevPilot
 
 DevPilot helps you understand a GitHub repository by answering questions with references to the code. Sign in with GitHub, choose a repository, wait for indexing to finish, then ask questions in chat.
+
+## Features
+
+- Connect with GitHub and browse repositories available to your account.
+- Index repository files for semantic search, with progress and cancellation controls.
+- Ask questions in a repository chat and get streamed answers with source citations.
+- Reuse saved chat sessions and remove a repository's index when you no longer need it.
 
 ## What you need
 
