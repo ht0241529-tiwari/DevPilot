@@ -1,50 +1,60 @@
 # DevPilot
 
-DevPilot helps you understand a GitHub repository by answering questions with references to the code. Sign in with GitHub, choose a repository, wait for indexing to finish, then ask questions in chat.
+### Your repository, with a guide who can point to the code.
 
-## Features
+DevPilot lets you ask questions about a GitHub repository and get answers grounded in its source files. Connect GitHub, index a repo, then ask things like “Where is login handled?” or “What calls this service?” Answers include code references so you can follow the trail yourself.
 
-- Connect with GitHub and browse repositories available to your account.
+## The short version
+
+```text
+GitHub repo → DevPilot indexes the code → ask a question → get an answer with sources
+```
+
+DevPilot is a local development project with a React web app, a Spring Boot API, MySQL for app data, and Qdrant for searchable code chunks.
+
+## What it can do
+
+- Sign in with GitHub and browse repositories your account can access.
 - Index repository files for semantic search, with progress and cancellation controls.
-- Ask questions in a repository chat and get streamed answers with source citations.
-- Reuse saved chat sessions and remove a repository's index when you no longer need it.
+- Ask questions in a repository chat and receive streamed answers with source citations.
+- Return to saved chat sessions or remove a repository’s searchable index.
 
-## What you need
+## Before you start
+
+Install or have access to:
 
 - Java 21
 - Node.js and npm
-- MySQL
+- MySQL, with a database named `devpilot`
 - Docker Desktop or Docker Engine
 - A GitHub OAuth app
 - API keys for Groq and Google Gemini
 
-## Run DevPilot locally
-
-Start each service in its own terminal.
-
-### 1. Start Qdrant
-
-From the repository root:
-
-```powershell
-docker compose up -d qdrant
-```
-
-Qdrant uses port `6333` for HTTP and `6334` for gRPC. Its data is kept in a Docker volume.
-
-### 2. Prepare MySQL and backend settings
-
-Create a MySQL database named `devpilot`. Then configure the backend in `backend/src/main/resources/application.properties` or override settings with environment variables.
-
-The backend needs database credentials, GitHub OAuth credentials, a Groq API key, and a Gemini API key. The OAuth app callback URL must be:
+Set the OAuth app’s authorization callback URL to:
 
 ```text
 http://localhost:8080/login/oauth2/code/github
 ```
 
-The example file `backend/.env.example` is a reference only. Spring Boot does not load `.env` files automatically. Set environment variables in your terminal or IDE run configuration, or edit your local properties file. Do not commit real secrets.
+## Run it locally
 
-Start the backend:
+Run each step from its own terminal where noted.
+
+### 1. Start Qdrant
+
+From the project root:
+
+```powershell
+docker compose up -d qdrant
+```
+
+Qdrant listens on `localhost:6333` (HTTP) and `localhost:6334` (gRPC). Its data stays in the `devpilot_qdrant_data` Docker volume.
+
+### 2. Configure and start the backend
+
+Create a MySQL database called `devpilot`. Configure the backend’s database, GitHub OAuth, Groq, and Gemini settings in `backend/src/main/resources/application.properties` or in your IDE’s run configuration. The example file `backend/.env.example` lists the values you need; Spring Boot does **not** load `.env` files automatically. Don’t put real credentials in a file you plan to commit.
+
+Start the API:
 
 ```powershell
 cd backend
@@ -53,9 +63,9 @@ cd backend
 
 The API runs at `http://localhost:8080`.
 
-### 3. Start the frontend
+### 3. Start the web app
 
-In another terminal:
+In a second terminal:
 
 ```powershell
 cd frontend
@@ -63,69 +73,67 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. The frontend uses `http://localhost:8080` as its API URL by default. To change it, copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_API_BASE_URL`.
+Open `http://localhost:5173` and sign in with GitHub. The frontend uses `http://localhost:8080` for the API by default. To point it elsewhere, copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_API_BASE_URL`.
 
-Keep the backend's `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` set to `http://localhost:5173` for local development. The browser session uses cookies, so the frontend and backend origins must match these settings.
+For local development, keep the backend’s `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` set to `http://localhost:5173`. The app uses a browser session cookie, so use `localhost` consistently in both URLs (don’t mix it with `127.0.0.1`).
 
-## How it works
+## What happens after you ask a question?
 
-1. **Sign in:** GitHub OAuth identifies you and lets DevPilot list repositories available to your account.
-2. **Index a repository:** The backend reads eligible files from GitHub, splits them into chunks, and asks Gemini to create search embeddings. Qdrant stores the searchable chunks.
-3. **Ask a question:** DevPilot searches the selected repository's chunks, sends relevant code and your question to Groq, and streams the answer back with source citations.
+1. **GitHub signs you in.** DevPilot uses your GitHub account to list repositories you can access.
+2. **The backend prepares the repo.** It reads eligible files, splits them into chunks, and asks Gemini to create embeddings (search-friendly representations of the text). Qdrant stores those chunks for retrieval.
+3. **The chat finds relevant code.** DevPilot searches the selected repo’s chunks, sends the question and matching context to Groq, then streams back an answer with source citations.
 
-MySQL stores user and repository metadata, chat sessions, messages, and indexing status. Qdrant stores indexed code chunks. Deleting a repository index removes its searchable chunks.
+MySQL stores app data such as users, repository metadata, chats, messages, and indexing status. Qdrant stores the indexed code chunks. Removing a repository index deletes those chunks.
 
 ```mermaid
 flowchart LR
     Browser[React app :5173] --> API[Spring Boot API :8080]
-    API --> MySQL[(MySQL)]
-    API --> Qdrant[(Qdrant)]
-    API --> GitHub[GitHub API]
-    API --> Groq[Groq chat model]
-    API --> Gemini[Gemini embeddings]
+    API --> MySQL[(MySQL: app data)]
+    API --> Qdrant[(Qdrant: code search)]
+    API --> GitHub[GitHub: sign-in and repos]
+    API --> Groq[Groq: chat answers]
+    API --> Gemini[Gemini: embeddings]
 ```
 
-## Project layout
+## Find your way around
 
 ```text
-backend/    Spring Boot API, GitHub integration, indexing, and chat services
+backend/    Spring Boot API, GitHub integration, indexing, and chat
 frontend/   React and Vite web app
-README.md   Setup and project guide
-docker-compose.yml  Local Qdrant service
 ```
 
-Useful frontend folders:
+Frontend landmarks:
 
-- `frontend/src/appsource/` contains the landing, login, dashboard, and chat pages.
-- `frontend/src/components/` contains shared UI, chat, dashboard, and layout components.
-- `frontend/src/api/` and `frontend/src/hooks/` contain API calls and React Query hooks.
+- `frontend/src/appsource/` — landing, login, dashboard, and chat pages
+- `frontend/src/components/` — shared UI, chat, dashboard, and layout components
+- `frontend/src/api/` and `frontend/src/hooks/` — API calls and React Query hooks
 
-Useful backend folders:
+Backend landmarks:
 
-- `backend/src/main/java/devPilot/backend/controllers/` defines HTTP routes.
-- `backend/src/main/java/devPilot/backend/services/` contains application logic.
-- `backend/src/main/java/devPilot/backend/services/indexing/` handles repository indexing and chunking.
-- `backend/src/main/java/devPilot/backend/services/ai/` handles retrieval, prompts, streaming, and citations.
-- `backend/src/main/java/devPilot/backend/entity/` and `repository/` define MySQL data models and queries.
+- `backend/src/main/java/devPilot/backend/controllers/` — HTTP routes
+- `backend/src/main/java/devPilot/backend/services/` — application logic
+- `backend/src/main/java/devPilot/backend/services/indexing/` — repository indexing and chunking
+- `backend/src/main/java/devPilot/backend/services/ai/` — retrieval, prompts, streaming, and citations
+- `backend/src/main/java/devPilot/backend/entity/` and `repository/` — MySQL models and queries
 
-## Main API routes
+## API map
 
-| Method | Route | What it does |
+| Method | Route | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/auth/me` | Returns the signed-in user. |
-| `POST` | `/api/auth/logout` | Ends the session. |
-| `GET` | `/api/repos?refresh=true` | Refreshes repositories from GitHub. Use `refresh=false` for saved repository data. |
-| `POST` | `/api/repos/{id}/index` | Starts indexing a repository. |
-| `POST` | `/api/repos/{id}/cancel-index` | Cancels an active index job. |
-| `POST` | `/api/repos/{id}/delete-index` | Removes indexed chunks for a repository. |
-| `GET` | `/api/repos/{id}/status` | Returns indexing progress. |
-| `POST` | `/api/chat/sessions` | Creates a chat session. |
-| `GET` | `/api/chat/sessions/{id}` | Loads a chat and its messages. |
-| `POST` | `/api/chat/sessions/{id}/messages` | Sends a message and streams the answer using server-sent events. |
+| `GET` | `/api/auth/me` | Get the signed-in user. |
+| `POST` | `/api/auth/logout` | End the session. |
+| `GET` | `/api/repos?refresh=true` | Refresh repositories from GitHub. Use `refresh=false` for saved repository data. |
+| `POST` | `/api/repos/{id}/index` | Start indexing a repository. |
+| `POST` | `/api/repos/{id}/cancel-index` | Cancel an active indexing job. |
+| `POST` | `/api/repos/{id}/delete-index` | Remove a repository’s indexed chunks. |
+| `GET` | `/api/repos/{id}/status` | Check indexing progress. |
+| `POST` | `/api/chat/sessions` | Create a chat session. |
+| `GET` | `/api/chat/sessions/{id}` | Load a chat and its messages. |
+| `POST` | `/api/chat/sessions/{id}/messages` | Send a message and stream the answer with server-sent events. |
 
 GitHub sign-in starts at `/oauth2/authorization/github`.
 
-## Build and checks
+## Common checks
 
 Frontend:
 
@@ -143,11 +151,13 @@ cd backend
 .\mvnw.cmd package
 ```
 
-## Troubleshooting
+## If something goes wrong
 
-- **GitHub sign-in fails:** Check the OAuth client ID and secret, and make sure the callback URL points to `http://localhost:8080/login/oauth2/code/github`.
-- **The browser reports a CORS or cookie error:** Set `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to `http://localhost:5173`. Use `localhost` consistently instead of mixing it with `127.0.0.1`.
-- **The backend cannot connect to MySQL:** Make sure MySQL is running, the `devpilot` database exists, and the backend has the right database credentials.
-- **Indexing fails or stalls:** Check that Qdrant is running with `docker compose ps`, then inspect the backend logs and the repository's index status.
-- **Chat is unavailable:** Wait for indexing to finish successfully before opening a chat for that repository.
-- **AI requests fail:** Check that the Groq and Gemini API keys are valid and available to the backend process.
+| Symptom | First things to check |
+| --- | --- |
+| GitHub sign-in fails | Check the OAuth client ID and secret, and confirm the callback URL is `http://localhost:8080/login/oauth2/code/github`. |
+| CORS or cookie error in the browser | Set `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to `http://localhost:5173`; use `localhost` consistently. |
+| Backend can’t connect to MySQL | Confirm MySQL is running, the `devpilot` database exists, and the backend credentials are correct. |
+| Indexing fails or seems stuck | Run `docker compose ps` to check Qdrant, then inspect backend logs and the repo’s index status. |
+| Chat is unavailable | Wait for indexing to finish successfully, then open chat for that repository. |
+| AI requests fail | Check that the Groq and Gemini keys are valid and available to the backend process. |
