@@ -4,13 +4,21 @@
 
 DevPilot lets you ask questions about a GitHub repository and get answers grounded in its source files. Connect GitHub, index a repo, then ask things like “Where is login handled?” or “What calls this service?” Answers include code references so you can follow the trail yourself.
 
-## The short version
+> **Find your way through unfamiliar code.** DevPilot searches the repository for relevant context, then shows where its answer came from.
+
+| Web app | API | App data | Code search |
+| --- | --- | --- | --- |
+| React + Vite | Spring Boot + Java 21 | MySQL | Qdrant |
+
+**Jump to:** [Run locally](#run-it-locally) · [How it works](#what-happens-after-you-ask-a-question) · [Project map](#find-your-way-around) · [API](#api-map) · [Troubleshooting](#if-something-goes-wrong)
+
+## The flow
 
 ```text
 GitHub repo → DevPilot indexes the code → ask a question → get an answer with sources
 ```
 
-DevPilot is a local development project with a React web app, a Spring Boot API, MySQL for app data, and Qdrant for searchable code chunks.
+For example, ask “Where is login handled?” DevPilot searches the indexed repository, sends matching code to the chat model, and streams back an answer with references you can inspect.
 
 ## What it can do
 
@@ -52,7 +60,7 @@ Qdrant listens on `localhost:6333` (HTTP) and `localhost:6334` (gRPC). Its data 
 
 ### 2. Configure and start the backend
 
-Create a MySQL database called `devpilot`. Configure the backend’s database, GitHub OAuth, Groq, and Gemini settings in `backend/src/main/resources/application.properties` or in your IDE’s run configuration. The example file `backend/.env.example` lists the values you need; Spring Boot does **not** load `.env` files automatically. Don’t put real credentials in a file you plan to commit.
+Create a MySQL database called `devpilot`. Configure the backend’s database, GitHub OAuth, Groq, and Gemini settings in `backend/src/main/resources/application.properties` or supply the corresponding Spring properties through your IDE’s run configuration or environment. The example file `backend/.env.example` lists the values you need; Spring Boot does **not** load `.env` files automatically. Keep real credentials out of committed files.
 
 Start the API:
 
