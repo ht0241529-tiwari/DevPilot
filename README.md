@@ -1,26 +1,29 @@
 # DevPilot
 
-### Your repository, with a guide who can point to the code.
+<p align="center">
+  <strong>Understand any repository. Ask the code.</strong><br />
+  Connect a GitHub repo, explore its code with natural-language questions, and follow every answer back to its source.
+</p>
 
-DevPilot lets you ask questions about a GitHub repository and get answers grounded in its source files. Connect GitHub, index a repo, then ask things like “Where is login handled?” or “What calls this service?” Answers include code references so you can follow the trail yourself.
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white" />
+  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-API-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" />
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" />
+  <img alt="Qdrant" src="https://img.shields.io/badge/Qdrant-Vector%20Search-DC244C?style=for-the-badge" />
+</p>
 
-> **Find your way through unfamiliar code.** DevPilot searches the repository for relevant context, then shows where its answer came from.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#run-it-locally">Get started</a> ·
+  <a href="#api-map">API</a>
+</p>
 
-| Web app | API | App data | Code search |
-| --- | --- | --- | --- |
-| React + Vite | Spring Boot + Java 21 | MySQL | Qdrant |
+---
 
-**Jump to:** [Run locally](#run-it-locally) · [How it works](#what-happens-after-you-ask-a-question) · [Project map](#find-your-way-around) · [API](#api-map) · [Troubleshooting](#if-something-goes-wrong)
+DevPilot helps you get oriented in unfamiliar code. Ask questions like “Where is login handled?” or “What calls this service?” and get a streamed answer grounded in the repository, with source references you can inspect.
 
-## The flow
-
-```text
-GitHub repo → DevPilot indexes the code → ask a question → get an answer with sources
-```
-
-For example, ask “Where is login handled?” DevPilot searches the indexed repository, sends matching code to the chat model, and streams back an answer with references you can inspect.
-
-## What it can do
+## Features
 
 - Sign in with GitHub and browse repositories your account can access.
 - Index repository files for semantic search, with progress and cancellation controls.
@@ -85,7 +88,7 @@ Open `http://localhost:5173` and sign in with GitHub. The frontend uses `http://
 
 For local development, keep the backend’s `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` set to `http://localhost:5173`. The app uses a browser session cookie, so use `localhost` consistently in both URLs (don’t mix it with `127.0.0.1`).
 
-## What happens after you ask a question?
+## How it works
 
 1. **GitHub signs you in.** DevPilot uses your GitHub account to list repositories you can access.
 2. **The backend prepares the repo.** It reads eligible files, splits them into chunks, and asks Gemini to create embeddings (search-friendly representations of the text). Qdrant stores those chunks for retrieval.
