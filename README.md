@@ -14,7 +14,9 @@
 
 <p align="center">
   <a href="#features">Features</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="#frontend">Frontend</a> ·
+  <a href="#backend">Backend</a> ·
+  <a href="#rag-and-ai">RAG &amp; AI</a> ·
   <a href="#run-it-locally">Get started</a> ·
   <a href="#api-map">API</a>
 </p>
@@ -88,44 +90,104 @@ Open `http://localhost:5173` and sign in with GitHub. The frontend uses `http://
 
 For local development, keep the backend’s `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` set to `http://localhost:5173`. The app uses a browser session cookie, so use `localhost` consistently in both URLs (don’t mix it with `127.0.0.1`).
 
-## How it works
-
-1. **GitHub signs you in.** DevPilot uses your GitHub account to list repositories you can access.
-2. **The backend prepares the repo.** It reads eligible files, splits them into chunks, and asks Gemini to create embeddings (search-friendly representations of the text). Qdrant stores those chunks for retrieval.
-3. **The chat finds relevant code.** DevPilot searches the selected repo’s chunks, sends the question and matching context to Groq, then streams back an answer with source citations.
-
-MySQL stores app data such as users, repository metadata, chats, messages, and indexing status. Qdrant stores the indexed code chunks. Removing a repository index deletes those chunks.
+## Architecture at a glance
 
 ```mermaid
 flowchart LR
-    Browser[React app :5173] --> API[Spring Boot API :8080]
-    API --> MySQL[(MySQL: app data)]
-    API --> Qdrant[(Qdrant: code search)]
-    API --> GitHub[GitHub: sign-in and repos]
-    API --> Groq[Groq: chat answers]
-    API --> Gemini[Gemini: embeddings]
+    Person[Developer] --> Web[React frontend]
+    Web -->|HTTP and SSE| App[Spring Boot backend]
+    App --> Auth[GitHub OAuth and API]
+    App --> SQL[(MySQL<br/>users, repos, chats)]
+    App --> RAG[RAG services<br/>Spring AI]
+    RAG --> Vectors[(Qdrant<br/>code chunks)]
+    RAG --> Embed[Gemini<br/>embeddings]
+    RAG --> Model[Groq<br/>answer generation]
 ```
 
-## Find your way around
+## Frontend
+
+The frontend is a React 19 + Vite single-page app. It handles the screens and user interactions; the backend owns GitHub access, indexing, storage, and AI requests.
 
 ```text
-backend/    Spring Boot API, GitHub integration, indexing, and chat
-frontend/   React and Vite web app
+frontend/src/
+├── appsource/       Landing, login, dashboard, settings, chat, auth callback
+├── components/      Shared layout, chat, dashboard, and UI components
+├── api/             Auth, repository, and chat API functions
+├── hooks/           React Query hooks for auth, repositories, and chat
+├── lib/             Axios setup, SSE chat stream, navigation, and helpers
+├── App.jsx          Client-side route definitions
+└── main.jsx         React entry point
 ```
 
-Frontend landmarks:
+When a user sends a chat message, `lib/stream-chat.js` reads the backend’s server-sent events and the chat components render the answer and citations.
 
-- `frontend/src/appsource/` — landing, login, dashboard, and chat pages
-- `frontend/src/components/` — shared UI, chat, dashboard, and layout components
-- `frontend/src/api/` and `frontend/src/hooks/` — API calls and React Query hooks
+## Backend
 
-Backend landmarks:
+The backend is a Java 21 Spring Boot API. Controllers expose routes, services coordinate work, repositories persist data through JPA, and security code handles GitHub OAuth and the signed-in user.
 
-- `backend/src/main/java/devPilot/backend/controllers/` — HTTP routes
-- `backend/src/main/java/devPilot/backend/services/` — application logic
-- `backend/src/main/java/devPilot/backend/services/indexing/` — repository indexing and chunking
-- `backend/src/main/java/devPilot/backend/services/ai/` — retrieval, prompts, streaming, and citations
-- `backend/src/main/java/devPilot/backend/entity/` and `repository/` — MySQL models and queries
+```text
+backend/src/main/java/devPilot/backend/
+├── controllers/     Auth, repository, and chat endpoints
+├── services/        User, repository, and chat workflows
+│   ├── github/      GitHub API client and rate limiting
+│   ├── indexing/    File filtering, chunking, and Qdrant indexing
+│   └── ai/          Retrieval, prompt building, streaming, citations
+├── repository/      Spring Data JPA database access
+├── entity/          MySQL entities and status enums
+├── dto/             API request and response objects
+├── security/        OAuth user mapping and current-user helpers
+├── config/          Security, CORS, app, and crypto configuration
+└── exceptions/      API errors and global exception handling
+```
+
+Useful entry points: `RepoController` → `RepoService` / `IndexingService` for repository work; `ChatController` → `ChatService` for chat requests.
+
+## RAG and AI
+
+DevPilot uses **Spring AI** for embeddings, vector search, and chat model access. The current code implements a retrieval-augmented chat pipeline; it does not contain a separate autonomous agent or tool-calling loop.
+
+### Index a repository
+
+```mermaid
+flowchart LR
+    GH[GitHub files] --> Filter[CodeFileFilter<br/>skip irrelevant files]
+    Filter --> Chunk[CodeChunker<br/>split into chunks + metadata]
+    Chunk --> Gemini[Gemini embedding model]
+    Gemini --> Qdrant[(Qdrant vector store)]
+```
+
+### Answer a question
+
+```mermaid
+sequenceDiagram
+    participant UI as React chat
+    participant Chat as ChatService
+    participant Search as CodeContextRetriever
+    participant Q as Qdrant
+    participant Prompt as ChatPromptBuilder
+    participant LLM as Groq via Spring AI
+    UI->>Chat: question
+    Chat->>Search: question + repository ID
+    Search->>Q: similarity search (repo filtered)
+    Q-->>Search: matching code chunks
+    Search-->>Chat: context + citations
+    Chat->>Prompt: build system and user prompts
+    Prompt-->>Chat: prompts
+    Chat->>LLM: request answer stream
+    LLM-->>UI: SSE tokens and final cited message
+```
+
+| Class | Responsibility |
+| --- | --- |
+| `IndexingService` | Fetches eligible repository files and writes embedded chunks to Qdrant. |
+| `CodeFileFilter` | Skips files that should not be indexed. |
+| `CodeChunker` | Splits source files and adds repository and file metadata. |
+| `CodeContextRetriever` | Finds the most relevant chunks for a question, scoped to one repository. |
+| `ChatPromptBuilder` | Combines retrieved code context and the user question into prompts. |
+| `ChatStreamHandler` | Streams Groq output to the browser over server-sent events and saves the completed reply. |
+| `CitationMapper` | Converts retrieved chunk metadata into source citations. |
+
+MySQL stores users, repository metadata, chat sessions, messages, and indexing status. Qdrant stores searchable code chunks. Removing an index deletes that repository’s chunks from Qdrant.
 
 ## API map
 
