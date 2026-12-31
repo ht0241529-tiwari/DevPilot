@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="#features">Features</a> ·
+  <a href="#technology-stack">Stack</a> ·
   <a href="#frontend">Frontend</a> ·
   <a href="#backend">Backend</a> ·
   <a href="#rag-and-ai">RAG &amp; AI</a> ·
@@ -31,6 +32,28 @@ DevPilot helps you get oriented in unfamiliar code. Ask questions like “Where 
 - Index repository files for semantic search, with progress and cancellation controls.
 - Ask questions in a repository chat and receive streamed answers with source citations.
 - Return to saved chat sessions or remove a repository’s searchable index.
+
+## Technology stack
+
+| Part | Technology | What it does here |
+| --- | --- | --- |
+| Web app | React 19, Vite | Renders the landing page, repository dashboard, and chat. |
+| API | Java 21, Spring Boot | Handles sign-in, repository indexing, chat sessions, and streaming responses. |
+| RAG framework | Spring AI | Connects the embedding model, vector store, and chat model. |
+| Embeddings | Google Gemini | Turns code chunks and questions into vectors for semantic search. |
+| Vector search | Qdrant | Stores code chunks and retrieves relevant context for a question. |
+| Chat model | Groq | Generates the answer from the retrieved code context. |
+| App database | MySQL | Stores users, repositories, chat history, and indexing status. |
+
+## Example questions
+
+After a repository finishes indexing, try asking:
+
+- “Where is GitHub sign-in configured?”
+- “What happens when repository indexing starts?”
+- “How does the chat retrieve code before answering?”
+
+DevPilot searches the selected repository and returns an answer with source citations, so you can inspect the files behind the explanation.
 
 ## Before you start
 
