@@ -18,6 +18,7 @@
   <a href="#frontend">Frontend</a> ·
   <a href="#backend">Backend</a> ·
   <a href="#rag-and-ai">RAG &amp; AI</a> ·
+  <a href="#data-and-storage">Data flow</a> ·
   <a href="#run-it-locally">Get started</a> ·
   <a href="#api-map">API</a>
 </p>
@@ -88,7 +89,7 @@ Qdrant listens on `localhost:6333` (HTTP) and `localhost:6334` (gRPC). Its data 
 
 ### 2. Configure and start the backend
 
-Create a MySQL database called `devpilot`. Configure the backend’s database, GitHub OAuth, Groq, and Gemini settings in `backend/src/main/resources/application.properties` or supply the corresponding Spring properties through your IDE’s run configuration or environment. The example file `backend/.env.example` lists the values you need; Spring Boot does **not** load `.env` files automatically. Keep real credentials out of committed files.
+Create a MySQL database called `devpilot`. Configure the backend’s database, GitHub OAuth, Groq, and Gemini settings in `backend/src/main/resources/application.properties` or supply the corresponding Spring properties through your IDE’s run configuration or environment. [`backend/.env.example`](backend/.env.example) lists the values you need; Spring Boot does **not** load `.env` files automatically. Keep real credentials out of committed files.
 
 Start the API:
 
@@ -109,7 +110,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` and sign in with GitHub. The frontend uses `http://localhost:8080` for the API by default. To point it elsewhere, copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_API_BASE_URL`.
+Open `http://localhost:5173` and sign in with GitHub. The frontend uses `http://localhost:8080` for the API by default. To point it elsewhere, copy [`frontend/.env.example`](frontend/.env.example) to `frontend/.env.local` and set `VITE_API_BASE_URL`.
 
 For local development, keep the backend’s `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` set to `http://localhost:5173`. The app uses a browser session cookie, so use `localhost` consistently in both URLs (don’t mix it with `127.0.0.1`).
 
@@ -126,6 +127,16 @@ flowchart LR
     RAG --> Embed[Gemini<br/>embeddings]
     RAG --> Model[Groq<br/>answer generation]
 ```
+
+## Data and storage
+
+| Action | Data flow |
+| --- | --- |
+| Connect a repository | GitHub OAuth gives DevPilot access to the repositories available to the signed-in account. |
+| Index code | Eligible source chunks go to Gemini for embeddings; Qdrant stores the searchable chunks and their metadata. |
+| Ask a question | The question is used for vector search. Matching code context and the question go to Groq to generate the answer. |
+| Save app state | MySQL stores user and repository records, indexing status, chat sessions, messages, and citations. |
+| Delete an index | DevPilot removes that repository’s searchable chunks from Qdrant. |
 
 ## Frontend
 
